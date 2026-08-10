@@ -1,0 +1,80 @@
+# ============================================================================
+# ULListener — run commands when UltimateLogger logs match conditions.
+# ============================================================================
+#
+# ULListener listens to UltimateLogger's LogQueuedEvent and, when a log matches
+# a listener's condition, executes that listener's commands. Use it to react to
+# in-game events (chat, block breaks, deaths, ...) the same way you would with a
+# webhook — but with commands instead of a Discord POST.
+#
+# CONDITION SYNTAX (identical to UltimateLogger webhooks):
+#   field|operator|value        a single condition
+#   ;                           AND
+#   &                           OR
+#   Operators:  =  !=  >  <  >=  <=  startswith  endswith  contains
+#
+#   Examples:
+#     "message|contains|help"
+#     "player_name|=|Steve;block_type|=|DIAMOND_ORE"      (Steve AND diamond ore)
+#     "player_name|=|Steve&player_name|=|Alex"            (Steve OR Alex)
+#
+# COMMAND PLACEHOLDERS:
+#   Any UltimateLogger data field, written as {field}. Common fields per log type:
+#     player_chat -> {player_name} {message}
+#     block_break -> {player_name} {block_type}
+#                    {location_world} {location_x} {location_y} {location_z}
+#   Plus the built-ins {log_type} and {log_id} (log_id is 0 at match time).
+#
+# PER-LISTENER OPTIONS:
+#   enabled:      true/false (defaults to true)
+#   log-type:     the UltimateLogger log type (e.g. player_chat), or "*" for any
+#   condition:    optional; omit/leave blank to always match this log type
+#   run-as:       CONSOLE (default) or PLAYER (the player named in the log)
+#   cancel-log:   true cancels the log entirely — UltimateLogger will NOT store it
+#                 and its webhooks will NOT fire for it
+#   delay-ticks:  ticks to wait before the FIRST command (20 ticks = 1 second)
+#   commands:     a list of commands. Each entry is either a plain string, or a
+#                 map with a per-command `delay` (ticks to wait AFTER the previous
+#                 command):
+#                   - "say first"
+#                   - command: "say second"
+#                     delay: 40
+#
+# Manage at runtime with /ullistener (alias /ull): reload, list, info <id>, help.
+# ============================================================================
+
+settings:
+  # Print loaded-listener counts to the console on enable/reload.
+  verbose: true
+
+listeners:
+  # --- EXAMPLES — remove the leading "#" on each line to enable. ------------
+  #
+  # help-alert:
+  #   enabled: true
+  #   log-type: player_chat
+  #   condition: "message|contains|help"
+  #   run-as: CONSOLE
+  #   cancel-log: false
+  #   delay-ticks: 0
+  #   commands:
+  #     - "say {player_name} might need help!"
+  #
+  # diamond-reward:
+  #   enabled: true
+  #   log-type: block_break
+  #   condition: "block_type|=|DIAMOND_ORE"
+  #   run-as: PLAYER
+  #   cancel-log: false
+  #   commands:
+  #     - "give {player_name} diamond 1"
+  #     - command: "playsound entity.player.levelup master {player_name}"
+  #       delay: 20
+  #
+  # catch-everything:
+  #   enabled: false
+  #   log-type: "*"            # match every log type
+  #   condition: ""            # no condition = always match
+  #   run-as: CONSOLE
+  #   commands:
+  #     - "say captured a {log_type} log"

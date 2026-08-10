@@ -1,0 +1,19 @@
+name: ULListener
+version: '${version}'
+
+main: ca.xef5000.uLListener.ULListener
+api-version: '1.20'
+load: POSTWORLD
+
+depend: [UltimateLogger]
+
+commands:
+  ullistener:
+    description: Manage ULListener listeners.
+    usage: "/ullistener [reload|list|info <id>|test <id>|help]"
+    aliases: [ull]
+
+permissions:
+  ullistener.admin:
+    description: Manage ULListener.
+    default: op
